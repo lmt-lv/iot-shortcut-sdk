@@ -90,6 +90,19 @@ bool isCellConnected(void);
 bool isScanEnded(void);
 
 /**
+ * @brief Reads the E-UTRAN cell ID the device is camped on
+ *
+ * Cached from the modem's cell update notification, so it costs no AT query and
+ * does not block. The modem reports LTE_LC_CELL_EUTRAN_ID_INVALID when it loses
+ * the cell, and that value is cached as given.
+ *
+ * @return The cell ID, or LTE_LC_CELL_EUTRAN_ID_INVALID when none is known
+ *
+ * @see isCellConnected()
+ */
+uint32_t getServingCellId(void);
+
+/**
  * @brief Checks whether the CoAP socket to the server is open
  *
  * The socket survives a PSM sleep, since the PDN context stays active,
@@ -209,7 +222,8 @@ void setPacketCounterLimit(uint32_t limit);
  * @param rsrq Pointer to store the RSRQ value
  * @param snr Pointer to store the SNR value
  *
- * @return 0 if values are correct, -EINVAL otherwise
+ * @return 0 if values are correct, -EINVAL when no reading is cached, in which
+ *         case all three outputs are set to the invalid marker
  */
 int getNetworkQuality(int32_t *rsrp, int32_t *rsrq, int32_t *snr);
 
@@ -286,9 +300,39 @@ int cleanRawData(void);
  * @param raw_data_len Length of the raw data
  * @param upload Flag to trigger mailer for immediate upload of raw data
  *
- * @return 0 on success, negative error code on fail
+ * @return 0 on success, negative error code on fail; -EBUSY when a previous
+ * buffer is still pending or in flight, which must be cancelled first
  */
 int setRawData(uint8_t *raw_data, uint16_t raw_data_len, bool upload);
+
+/**
+ * @brief Cancels the raw data upload.
+ *
+ * Drops the buffer waiting to be adopted, then, if the mailer has already taken
+ * one, asks it to stop between blocks and waits for the confirmation. The mailer
+ * confirms only while it is running, so with it idle the request stays armed
+ * until the host starts it.
+ *
+ * @param timeout_ms Milliseconds to wait for the mailer's confirmation; 0 does not wait.
+ *
+ * @return 0 on success, negative error code on fail: -ENODATA when nothing was
+ * armed, so nothing was cancelled; -EALREADY when the upload completed before
+ * the cancellation reached it; -ETIMEDOUT when it is still running, the request
+ * staying pending
+ */
+int cancelRawDataUpload(uint32_t timeout_ms);
+
+/**
+ * @brief Reads the progress of the block-wise transfer in flight.
+ *
+ * Raw data, a file chunk and a firmware download share one block context, so
+ * this covers whichever is running. A total of zero means none is.
+ *
+ * @param p_total Transfer size in bytes; NULL to skip it.
+ *
+ * @return Bytes already sent, 0 when no transfer is running.
+ */
+int getBlockTransferProgress(uint32_t *p_total);
 
 /** /// @private
  * @brief Function to set the firmware upgrade event

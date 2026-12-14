@@ -28,6 +28,10 @@
 // Default tape index
 #define I_TAPE 0
 
+// Track bitmask helpers for addColumnToTapeWithMask()
+#define TRACK_BIT(i_track) (1U << (i_track))
+#define ALL_TRACKS_MASK    (TRACK_BIT(MAX_TRACKS_COUNT) - 1U) // 0b1 0000 0000 0000 - 1 = 0b0 1111 1111 1111
+
 /** @cond INTERNAL_MACROS */
 #define MAX_COAP_MESSAGE_HEAD_SIZE 30
 #define FW_PATH_OFFSET             3
@@ -54,16 +58,6 @@ _Static_assert((int)EventSeverity_CRITICAL == (int)CustomEventSeverity_CRITICAL,
  * @param size The size of the memory dump
  */
 void dumpMemory(uint8_t *ptr, uint16_t size);
-
-/** /// @private
- * @brief Initialises the Uplink UpMessage
- */
-void initUpMessage(void);
-
-/** /// @private
- * @brief Initialises the Downlink DoMessage
- */
-void initDoMessage(void);
 
 /** /// @private
  * @brief Initialises the protobuf handler
@@ -100,14 +94,26 @@ void updatePeriod(uint8_t i_tape, uint32_t value);
 uint32_t getLastPeriod(uint8_t i_tape);
 
 /**
- * @brief Adds a measuremens column and it period to the given Tape
+ * @brief Adds a measuremens column and its period to the given Tape
  *
  * @param i_tape the Tape index
  * @param period the period value
- * @param p_measurements pinter to the measurements array in count of MAX_TRACKS_COUNT
+ * @param p_measurements pointer to the measurements array in count of MAX_TRACKS_COUNT
  * @return number of remaining empty columns, -EINVAL if i_tape is out of range
  */
 int addColumnToTape(uint8_t i_tape, uint32_t period, int32_t *p_measurements);
+
+/**
+ * @brief Adds a measurements column with its period to the given Tape and checks for invalid tracks
+ *
+ * @param i_tape the Tape index
+ * @param period the period value
+ * @param p_measurements pointer to the measurements array in count of MAX_TRACKS_COUNT
+ * @param invalid_track_mask bit mask for invalid tracks
+ * @return number of remaining empty columns, -EINVAL if i_tape is out of range
+ */
+int addColumnToTapeWithMask(uint8_t i_tape, uint32_t period, int32_t *p_measurements,
+                            uint32_t invalid_track_mask);
 
 /**
  * @brief Returns actual column count in Tape

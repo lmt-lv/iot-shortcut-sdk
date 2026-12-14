@@ -1,3 +1,27 @@
+## 2.6.0 (2026-12-14)
+### Added
+* `addColumnToTapeWithMask()`, `TRACK_BIT()` and `ALL_TRACKS_MASK` to mark tracks as invalid, so the platform can tell them apart
+* `setBandLock()` and `getBandLock()` to lock the modem to chosen bands, applied on the next modem initialization
+* `getBlockTransferProgress()` to read how many bytes of a raw data, file or firmware transfer are done
+* `getServingCellId()` to read the ID of the cell the device is camped on, without an AT command
+* `cancelRawDataUpload()` to stop a pending or running raw data upload
+* `devkit_demo` sample for the IoT Shortcut Development Kit: counts button presses, flashes the LED and uploads with GNSS fixes
+
+### Changed
+* `setLTEConnectionTimeout()` now limits the whole connect attempt, including the band sweep; default raised from 30 s to 360 s
+* `setRawData()` returns `-EBUSY` while a previous buffer is still pending or in flight, cancel it first with `cancelRawDataUpload()`
+* `EVENT_COAP_OK` passes the sent raw data buffer as `p_data`, so a finished raw upload can be told apart from a queued packet
+* Samples flash and debug with pyOCD through the Development Kit's DAPLink probe by default; set `SB_CONFIG_LMT_DEVKIT_PYOCD=n` for J-Link
+
+### Removed
+* `setPerBandTimeout()` and `getPerBandTimeout()`, use `setLTEConnectionTimeout()`, which now covers the band sweep
+
+### Fixed
+* Modem initialization no longer fails when switching to or from NTN mode because of a band lock left over from the previous mode
+* GNSS no longer restarts and fails with `-NRF_EACCES` on every modem initialization after switching to NTN mode
+* More reliable SNR from `getNetworkQuality()`: an unreadable modem reading is reported as invalid
+* Firmware version set with `addFWVersionToUpMessage()` before `lmtInit()` is no longer cleared and is sent in the first uplink
+
 ## 2.5.1 (2026-11-04)
 ### Changed
 * Default `AT_MONITOR_HEAP_SIZE` raised from 256 to 512 bytes to prevent heap exhaustion from modem event bursts

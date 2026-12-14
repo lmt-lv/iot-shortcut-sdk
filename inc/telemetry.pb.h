@@ -42,6 +42,7 @@ typedef struct _Period {
 
 typedef struct _Column {
     int32_t Track[12]; /* Array for storing different sensor data */
+    uint32_t InvalidTrackMask; /* Bit i set => Track[i] is invalid, 0 => all valid */
 } Column;
 
 typedef struct _Data {
@@ -131,7 +132,7 @@ extern "C" {
 
 /* Initializer values for message structs */
 #define Period_init_default                      {0, 0, 0}
-#define Column_init_default                      {{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}}
+#define Column_init_default                      {{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, 0}
 #define Data_init_default                        {0, {Period_init_default, Period_init_default, Period_init_default}, 0, {Column_init_default, Column_init_default, Column_init_default, Column_init_default, Column_init_default, Column_init_default, Column_init_default, Column_init_default, Column_init_default, Column_init_default, Column_init_default, Column_init_default, Column_init_default, Column_init_default, Column_init_default, Column_init_default, Column_init_default, Column_init_default, Column_init_default, Column_init_default, Column_init_default, Column_init_default, Column_init_default, Column_init_default, Column_init_default, Column_init_default, Column_init_default, Column_init_default, Column_init_default, Column_init_default, Column_init_default, Column_init_default, Column_init_default, Column_init_default, Column_init_default, Column_init_default, Column_init_default, Column_init_default, Column_init_default, Column_init_default, Column_init_default, Column_init_default, Column_init_default, Column_init_default, Column_init_default, Column_init_default, Column_init_default, Column_init_default, Column_init_default, Column_init_default}}
 #define Network_init_default                     {0, 0, 0}
 #define UplinkEvent_init_default                 {_UplinkEventType_MIN, 0}
@@ -140,7 +141,7 @@ extern "C" {
 #define Uplink_init_default                      {0, {Data_init_default}, 0, {Network_init_default}, {UplinkEvent_init_default}, 0, {UplinkGPS_init_default}, 0, {UplinkCustomEvent_init_default}, false, ""}
 #define Downlink_init_default                    {_DownlinkActionType_MIN, ""}
 #define Period_init_zero                         {0, 0, 0}
-#define Column_init_zero                         {{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}}
+#define Column_init_zero                         {{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, 0}
 #define Data_init_zero                           {0, {Period_init_zero, Period_init_zero, Period_init_zero}, 0, {Column_init_zero, Column_init_zero, Column_init_zero, Column_init_zero, Column_init_zero, Column_init_zero, Column_init_zero, Column_init_zero, Column_init_zero, Column_init_zero, Column_init_zero, Column_init_zero, Column_init_zero, Column_init_zero, Column_init_zero, Column_init_zero, Column_init_zero, Column_init_zero, Column_init_zero, Column_init_zero, Column_init_zero, Column_init_zero, Column_init_zero, Column_init_zero, Column_init_zero, Column_init_zero, Column_init_zero, Column_init_zero, Column_init_zero, Column_init_zero, Column_init_zero, Column_init_zero, Column_init_zero, Column_init_zero, Column_init_zero, Column_init_zero, Column_init_zero, Column_init_zero, Column_init_zero, Column_init_zero, Column_init_zero, Column_init_zero, Column_init_zero, Column_init_zero, Column_init_zero, Column_init_zero, Column_init_zero, Column_init_zero, Column_init_zero, Column_init_zero}}
 #define Network_init_zero                        {0, 0, 0}
 #define UplinkEvent_init_zero                    {_UplinkEventType_MIN, 0}
@@ -154,6 +155,7 @@ extern "C" {
 #define Period_Value_tag                         2
 #define Period_Cindex_tag                        3
 #define Column_Track_tag                         1
+#define Column_InvalidTrackMask_tag              2
 #define Data_Periods_tag                         1
 #define Data_Columns_tag                         2
 #define Network_RSRP_tag                         1
@@ -188,7 +190,8 @@ X(a, STATIC,   SINGULAR, UINT32,   Cindex,            3)
 #define Period_DEFAULT NULL
 
 #define Column_FIELDLIST(X, a) \
-X(a, STATIC,   FIXARRAY, INT32,    Track,             1)
+X(a, STATIC,   FIXARRAY, INT32,    Track,             1) \
+X(a, STATIC,   SINGULAR, UINT32,   InvalidTrackMask,   2)
 #define Column_CALLBACK NULL
 #define Column_DEFAULT NULL
 
@@ -273,8 +276,8 @@ extern const pb_msgdesc_t Downlink_msg;
 #define Downlink_fields &Downlink_msg
 
 /* Maximum encoded size of messages (where known) */
-#define Column_size                              132
-#define Data_size                                6825
+#define Column_size                              138
+#define Data_size                                7125
 #define Downlink_size                            260
 #define Network_size                             33
 #define Period_size                              23
@@ -282,7 +285,7 @@ extern const pb_msgdesc_t Downlink_msg;
 #define UplinkCustomEvent_size                   79
 #define UplinkEvent_size                         13
 #define UplinkGPS_size                           34
-#define Uplink_size                              7028
+#define Uplink_size                              7328
 
 #ifdef __cplusplus
 } /* extern "C" */

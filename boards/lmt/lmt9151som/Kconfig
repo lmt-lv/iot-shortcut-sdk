@@ -1,0 +1,4 @@
+config BOARD_LMT_DEVKIT_PYOCD
+	bool "Use pyOCD as default west runner"
+	help
+	  Set for all images by SB_CONFIG_LMT_DEVKIT_PYOCD, do not set directly.

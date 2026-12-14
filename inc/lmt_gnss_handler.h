@@ -65,6 +65,8 @@ typedef struct _GnssSettings
     /**
      * @brief Fix Interval is the time interval in seconds between location (fix)
      *        acquisition attempts.
+     * @note For continuous mode set the interval to 1. A 0 gives a single fix.
+     *       The periodic mode the note below describes takes 10 to 65535.
      * @note This DOES NOT take into account how long the acquisition period
      *       (fix retry) is. For example if the fix retry value is 60 seconds
      *       and the fix interval is 120 seconds the guarranteed minimal sleep
@@ -96,10 +98,11 @@ typedef struct _GnssSettings
 
 /**
  * @brief Start Acquiring GNSS location data.
+ * @note For continuous mode set gnss_settings.fix_interval to 1.
  *
  * @param[in] gnss_settings GNSS settings to apply to the GNSS module.
  *
- * @return 0 on success.
+ * @return 0 on success. -EACCES if GNSS is not enabled in the device settings.
  */
 int startGnss(GnssSettings *gnss_settings);
 

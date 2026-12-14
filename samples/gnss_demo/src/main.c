@@ -29,7 +29,7 @@ void handleGnssFix(const GnssFix *gnssOutput)
 {
     logInfoFormatted("%02u:%02u:%02u,%.06f,%.06f,%.06f", gnssOutput->datetime.hour,
                     gnssOutput->datetime.minute, gnssOutput->datetime.seconds,
-                    gnssOutput->latitude, gnssOutput->longitude, gnssOutput->accuracy);
+                    gnssOutput->latitude, gnssOutput->longitude, (double)gnssOutput->accuracy);
 
     int ret = modem_info_params_get(&modem_param_info);
     

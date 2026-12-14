@@ -1,72 +1,87 @@
 # IoT Shortcut SDK
 
-The latest LMT IoT Shortcut SDK library API.
+The IoT Shortcut SDK runs on the LMT IoT Shortcut nRF9151 SoM and delivers your device data to the IoT Shortcut platform. It handles connection management, FOTA updates and logging, so you only write your application logic.
 
-## Overview
-IoT Shortcut SoM and SDK is designed to accelerate time-to-market by streamlining the data delivery process to platform. The SDK handles critical functionalities including connection management, FOTA updates, and logging, allowing developers to focus on their core application logic rather than infrastructure concerns.
+## Prerequisites
 
-## Requirements
 ### Hardware
 - LMT IoT Shortcut nRF9151 SoM and carrier board
-- JLink programmer/debugger (or compatible)
+- DAPLink probe, built into the IoT Shortcut Development Kit (default), or a J-Link programmer/debugger
 - Board power supply (e.g. nRF PPK2)
-- USB-UART bridge for serial debug out (optional)
+- USB-UART bridge for serial debug output (optional)
 
 ### Software
-- VS Code
+- VS Code with the nRF Connect for VS Code extension
 - nRF Connect SDK 3.4.1
 - nRF Connect SDK Toolchain 3.4.1
 
-## Installation
+## Get the SDK
 
-### Automatic
-1. Install LMT Shortcut SDK via VS Code plugin
+Install the **IoT Shortcut SDK** VS Code plugin, or clone the repository:
 
-### Manual
-1. Download or clone this repository:
-   ```bash
-   git clone [repository-url]
-   ```
+```bash
+git clone https://github.com/lmt-lv/iot-shortcut-sdk.git
+```
 
-### Add custom board definition path 
-Add the IoT Shortcut SDK boards definition folder to the nRF Connect SDK configuration:
-   - Follow the instructions at https://academy.nordicsemi.com/courses/nrf-connect-sdk-intermediate/lessons/lesson-3-adding-custom-board-support/topic/exercise-1/
-   - **OR** copy the `lmtSDK/boards` folder to your sample project's or application `boards` folder
+## Add the board definition
 
-## Getting Started
-1. Open a sample project folder in VS Code
-2. Select the appropriate board target: `lmt9151som/nrf9151/ns`
-3. Build and flash the project
+The SoM board definition lives in the SDK's `boards` folder. Make it visible to the nRF Connect SDK in one of two ways:
 
-## Samples
-The SDK includes the following sample projects:
-- **hello_c**: Simplest use case - minimal SDK initialization and basic functionality
-- **ek_demo**: Full-featured example with potentiometer, accelerometer (LIS3DH), and environmental sensor (BMP390) integration
-- **gnss_demo**: GNSS acquisition - starts the GNSS module and handles each fix in a callback
-- **raw_demo**: Raw uplink mode - sends unformatted payloads with `setRawData()`
+- Add the SDK's `boards` folder to the board roots of the nRF Connect extension, see [Nordic's custom board guide](https://academy.nordicsemi.com/courses/nrf-connect-sdk-intermediate/lessons/lesson-3-adding-custom-board-support/topic/exercise-1/)
+- Or copy the SDK's `boards` folder into your project's `boards` folder
 
-**Important**: All projects using the LMT Shortcut SDK must include:
-- The `sysbuild` subfolder (copy from any sample directly to your project)
-- The `sysbuild.conf` file for multi-image build configuration (copy from any sample directly to your project)
-- The `etc/COAP.json` configuration file (see samples for reference)
+## Build and flash your first sample
 
-## Production Build
-To generate a single `merged.hex` start a toolchain terminal from the nRF Connect extension Actions window
-or run the command:
-   ```bash
-   nrfutil sdk-manager toolchain launch --ncs-version vX.X.X --shell
-   ```
- and run the `west ncs-mergehex` command from a samples or projects root folder:
-   ```bash
-   west ncs-mergehex -d build --no-rebuild
-   ```
-The `-d` flag specifies the build folder of the project. A single `merged.hex` will be generated containing the
-hex files specified in the projects `mergehex.yaml`.
+1. In VS Code, open the `samples/hello_c` folder.
+2. Add a build configuration with the board target `lmt9151som/nrf9151/ns`.
+3. Build the project.
+4. Connect the probe and power the board, then flash.
 
-## Acknowledgments
-Built on Nordic Semiconductor's nRF Connect SDK.
+The build also creates `build/merged.hex`, a single file with the bootloaders and the application.
+
+The samples flash and debug with pyOCD through the Development Kit's DAPLink probe. To use a J-Link with nrfutil instead, set this in `sysbuild.conf`:
+
+```
+SB_CONFIG_LMT_DEVKIT_PYOCD=n
+```
+
+## Verify
+
+1. Open a serial terminal on the USB-UART bridge at 115200 baud and reset the board to see the debug output.
+2. When the SoM has started and connected, `Hello world!` is printed.
+3. Every 3 minutes the sample uploads its data to the IoT Shortcut platform.
+
+## Create your own application
+
+Start from a copy of a sample, or add these to your project:
+
+| File | Purpose |
+|------|---------|
+| `sysbuild/` folder | Bootloader and multi-image configuration |
+| `sysbuild.conf` | Multi-image build settings, `merged.hex` and the flash runner |
+| `etc/COAP.json` | Platform connection settings |
+| `prj.conf` | Must contain `CONFIG_LMTSDK=y` to enable the SDK |
+
+In your `CMakeLists.txt`, point `EXTRA_ZEPHYR_MODULES` to the SDK before `find_package(Zephyr)`:
+
+```cmake
+set(EXTRA_ZEPHYR_MODULES "/path/to/iot-shortcut-sdk")
+find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
+```
+
+## Next steps
+
+Try the other samples:
+
+- **ek_demo**: potentiometer, LIS3DH accelerometer and BMP390 environmental sensor
+- **gnss_demo**: GNSS fixes handled in a callback
+- **raw_demo**: unformatted payloads sent with `setRawData()`
+- **devkit_demo**: Development Kit basics: uplink of the onboard button click count, LED feedback and GNSS location
 
 ## License
-This project is licensed under the Apache License 2.0 - see the [LICENSE](LICENSE) file for details.
+
+Licensed under the Apache License 2.0, see [LICENSE](https://github.com/lmt-lv/iot-shortcut-sdk/blob/HEAD/LICENSE).
+
+Built on Nordic Semiconductor's nRF Connect SDK.
 
 Copyright 2026 Latvijas Mobilais Telefons

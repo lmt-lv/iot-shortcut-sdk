@@ -1,0 +1,44 @@
+/*
+ * Copyright 2026 Latvijas Mobilais Telefons
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/* Detect the button edge with the low power GPIO SENSE mechanism instead of a GPIOTE channel */
+&gpio0 {
+	sense-edge-mask = <(1 << 10)>;
+};
+
+/ {
+	aliases {
+		led0 = &status_led;
+		sw0 = &user_button;
+	};
+
+	leds {
+		compatible = "gpio-leds";
+		status_led: status_led {
+			gpios = <&gpio0 11 GPIO_ACTIVE_HIGH>;
+			label = "Status LED";
+		};
+	};
+
+	buttons {
+		compatible = "gpio-keys";
+		user_button: user_button {
+			/* No internal pull, the level is set by the external circuit */
+			gpios = <&gpio0 10 GPIO_ACTIVE_LOW>;
+			label = "User button";
+		};
+	};
+};

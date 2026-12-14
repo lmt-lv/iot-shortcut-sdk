@@ -163,7 +163,12 @@ void setPowerOption(bool battery_powered_flag);
 int setLogFileMaxSize(int32_t size);
 
 /**
- * @brief Set network connection timeout.
+ * @brief Set the network connection timeout. Takes effect only when the modem
+ * library is next initialized.
+ *
+ * Bounds the whole connect attempt, from starting the cell search to giving up,
+ * so it has to exceed a full band sweep. The attempt ends earlier when the
+ * modem reports the search finished, which makes a generous value cheap.
  *
  * @param timeout Device network connection timeout in seconds.
  * 1 (sec) <= timeout <= 1800 (30 min).
@@ -409,21 +414,14 @@ int setPsmReqActiveTime(int timeout_seconds);
 /**
  * @brief Set the severity level for serial log output in the IoT Shortcut SDK.
  *
+ * On LOG_DISABLED the serial port powers down, at any other level it is powered.
+ *
  * @param level Serial log message severity level. Valid values are:
  * LOG_DISABLED, LOG_ERRORS, LOG_WARNINGS, LOG_INFORMATIVE.
  *
- * @return 0 on success, -EINVAL otherwise.
+ * @return 0 on success, negative error code on failure.
  */
 int setSerialLogLevel(LogLevel level);
-
-/**
- * @brief Set the band sweep timeout value. Takes effect only when the modem library is next
- * initialized.
- *
- * @param timeout Band sweep timeout in seconds 10 <= timeout <= 255
- * @return 0 on success, -EINVAL if value is invalid
- */
-int setPerBandTimeout(uint8_t timeout);
 
 /**
  * @brief Set the claim token identifying this device to the platform.
@@ -437,10 +435,31 @@ int setPerBandTimeout(uint8_t timeout);
  */
 int setClaimTokenUuid(const char *uuid);
 
+/**
+ * @brief Set the band lock. Takes effect only when the modem library is next
+ * initialized.
+ *
+ * The string is everything AT%XBANDLOCK= takes after the equals sign, passed
+ * to the modem unvalidated; an empty string sends no lock command.
+ *
+ * @warning Which argument forms the modem accepts depends on its firmware. The
+ * bit mask reaches bands 1 to 88 and is accepted everywhere. The comma
+ * separated band list reaches any band, NTN needing 23, 255 and 256, but only
+ * mfw_nrf91x1 v2.0.3 and later and mfw_nrf9151-ntn implement it; older
+ * firmware answers ERROR.
+ *
+ * @param lock Band lock argument tail, NUL-terminated
+ * @return 0 on success, -EINVAL if lock is NULL or does not fit the buffer
+ */
+int setBandLock(const char *lock);
+
 // Settings getter functions
 /**
  * @brief Reads devices power option flag: true for battery powered devices.
  * By default the device counts as battery powered (this function returns true).
+ *
+ * Without network: battery powered devices switch off after 48 h of failed
+ * attempts (power cycle to recover); mains powered ones keep retrying.
  *
  * @return True when the device is battery powered, false otherwise
  */
@@ -454,7 +473,7 @@ bool isDeviceBatteryPowered(void);
 int32_t getLogFileMaxSize(void);
 
 /**
- * @brief Get network connection timeout.
+ * @brief Get the network connection timeout bounding a whole connect attempt.
  *
  * @return Device network connection timeout in seconds.
  */
@@ -645,7 +664,7 @@ bool isKeepModemOn(void);
  * @c getPsmNetTau() reports what is actually in use.
  *
  * @return The requested PSM periodic TAU interval in seconds. Never negative;
- *         @c setPsmReqTau() rejects negative values. Defaults to 2400 seconds.
+ *         @c setPsmReqTau() rejects negative values. Defaults to 24 * 60 * 60 = 86400 seconds.
  *
  * @see getPsmNetTau(), setPsmReqTau(), getPsmReqActiveTime()
  */
@@ -673,18 +692,18 @@ int getPsmReqActiveTime(void);
 LogLevel getSerialLogLevel(void);
 
 /**
- * @brief Get the band sweep timeout value.
- *
- * @return Band sweep timeout in seconds.
- */
-int getPerBandTimeout(void);
-
-/**
  * @brief Get the claim token identifying this device to the platform.
  *
  * @return Claim token UUID string, or an empty string if not set.
  */
 const char *getClaimTokenUuid(void);
+
+/**
+ * @brief Get the band lock set by setBandLock().
+ *
+ * @return The stored argument tail, an empty string when no lock is set
+ */
+const char *getBandLock(void);
 
 // Enable/Disable couples
 

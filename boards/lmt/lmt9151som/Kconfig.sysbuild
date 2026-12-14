@@ -1,0 +1,5 @@
+config LMT_DEVKIT_PYOCD
+	bool "Flash and debug with pyOCD (DAPLink) instead of J-Link/nrfutil"
+	help
+	  Makes pyOCD the default west flash/debug runner for every image and
+	  makes the som_flash targets program merged.hex through DAPLink.
